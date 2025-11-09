@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>iHub— Premium Apple Store</title>
+  <link rel="icon" type="image/x-icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQuzwCimyk7EMy1S4l947EbLbAQ983rWJb4Sg&s">
+  <style>
+    /* Light Apple theme */
+    :root{
+      --bg: #ffffff;
+      --panel: #f7f7f8;
+      --card: #ffffff;
+      --muted: #6b6f76;
+      --text: #1c1c1f;
+      --accent: #0071e3;
+      --accent-weak: rgba(0,113,227,0.08);
+      --glass: rgba(0,0,0,0.03);
+      --maxw: 1200px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;line-height:1.45}
+    a{color:inherit;text-decoration:none}
+
+    /* header */
+    header{position:fixed;left:0;right:0;top:0;z-index:200;background:rgba(255,255,255,0.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--glass)}
+    .hinner{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;gap:12px}
+    .brand{font-weight:700;letter-spacing:0.4px;font-size:18px}
+    .nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .nav a{font-size:14px;color:var(--muted);padding:8px 10px;border-radius:8px}
+    .nav a:hover{color:var(--text);background:var(--glass)}
+    .icons{display:flex;gap:10px;align-items:center}
+    .icon{font-size:14px;color:var(--muted);cursor:pointer;padding:6px 8px;border-radius:8px}
+    .icon:hover{background:var(--glass);color:var(--text)}
+
+    main{padding-top:84px}
+
+    /* hero */
+    .hero{max-width:var(--maxw);margin:28px auto;padding:36px;border-radius:14px;background:linear-gradient(180deg,#fff,#fbfdff);display:flex;gap:28px;align-items:center;box-shadow:0 10px 30px rgba(2,6,23,0.04)}
+    .hero-left{flex:1}
+    .hero h1{margin:0;font-size:34px}
+    .hero p{margin:10px 0;color:var(--muted);max-width:66%}
+    .hero .controls{display:flex;gap:12px}
+    .hero-right{width:420px}
+    .hero-right img{width:100%;border-radius:12px;display:block;box-shadow:0 20px 60px rgba(2,6,23,0.06)}
+
+    /* sections */
+    .section-wrap{max-width:var(--maxw);margin:45px auto;padding:0 25px}
+    .section-title{display:flex;justify-content:space-between;align-items:end;margin-bottom:20px}
+    h2{margin:0;font-size:20px}
+    .small{font-size:13px;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+
+    /* card */
+    .card{background:var(--card);border-radius:12px;padding:14px;text-align:center;display:flex;flex-direction:column;border:1px solid rgba(0,0,0,0.04);transition:transform .18s,box-shadow .18s}
+    .card:hover{transform:translateY(-6px);box-shadow:0 14px 40px rgba(2,6,23,0.06)}
+    .card img{max-width:100%;height:160px;object-fit:contain;border-radius:8px;background:linear-gradient(180deg, rgba(0,0,0,0.02), rgba(0,0,0,0.01));padding:8px}
+    .title{font-weight:700;margin:12px 0 6px;font-size:15px;color:var(--text)}
+    .price{color:var(--muted);font-weight:700;margin-bottom:8px}
+    .actions{display:flex;gap:8px;justify-content:center;margin-top:auto}
+    .btn{background:var(--accent);color:#fff;padding:10px 12px;border-radius:10px;border:0;cursor:pointer;font-weight:700}
+    .btn:hover{box-shadow:0 8px 30px rgba(0,113,227,0.12)}
+    .ghost{background:transparent;border:1px solid rgba(0,0,0,0.06);padding:10px 12px;border-radius:10px;cursor:pointer}
+
+    /* wishlist / orders areas */
+    .empty{color:var(--muted);padding:18px;border-radius:8px;background:linear-gradient(180deg,#ffffff,#fbfbfc);border:1px dashed #eee;text-align:center}
+
+    /* modal and forms */
+    .modal-backdrop{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;z-index:300}
+    .modal{background:var(--card);padding:18px;border-radius:12px;width:92%;max-width:520px;color:var(--text);box-shadow:0 30px 80px rgba(2,6,23,0.08)}
+    .form-row{display:flex;flex-direction:column;margin-bottom:10px}
+    label{font-size:13px;color:var(--muted);margin-bottom:6px}
+    input[type=text],input[type=email],input[type=password],textarea,input[type=tel],select{padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.06);background:transparent;color:var(--text)}
+    textarea{min-height:90px;resize:vertical}
+    .error{border-color:#ff6b6b}
+    .help{color:#ff6b6b;font-size:13px;margin-top:6px}
+
+    /* cart panel */
+    .cartFloat{position:fixed;right:18px;bottom:18px;background:#111;color:#fff;padding:10px 12px;border-radius:999px;cursor:pointer;z-index:220}
+    .cartPanel{position:fixed;right:0;top:0;height:100vh;width:380px;background:#fff;box-shadow:-18px 0 40px rgba(2,6,23,0.06);transform:translateX(110%);transition:transform .28s;z-index:230;padding:18px;display:flex;flex-direction:column}
+    .cartPanel.open{transform:translateX(0)}
+    .cartItem{display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px;border-bottom:1px dashed rgba(0,0,0,0.04)}
+    .cartItem img{width:64px;height:64px;object-fit:contain;border-radius:8px}
+
+    /* back to top */
+    .toTop{position:fixed;right:18px;bottom:88px;background:rgba(0,0,0,0.06);color:var(--text);width:44px;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-weight:700;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .28s}
+    .toTop.show{opacity:1;pointer-events:auto}
+
+    footer{max-width:var(--maxw);margin:48px auto;padding:28px;color:var(--muted);text-align:center}
+
+    @media (max-width:980px){ .hero{flex-direction:column;padding:20px}.hero-right{width:100%}.card img{height:120px}.modal{width:96%} }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="hinner">
+      <div class="brand"><img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg" width="20px" height="20px">  iHub</div>
+      <nav class="nav" aria-label="Main">
+        <a href="#home">Home</a>
+        <a href="#products">Products</a>
+        <a href="#wishlist">Wishlist</a>
+        <a href="#orders">Orders</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#support">Customer Care</a>
+        <a href="#about">About</a>
+      </nav>
+      <div class="icons">
+        <div class="icon" id="acctBtn">Login / Register</div>
+        <div class="icon" id="cartBtn">Cart (<span id="cnum">0</span>)</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section id="home" class="hero" role="banner">
+      <div class="hero-left">
+        <h1>iPhone 17 Pro — Crafted from Titanium</h1>
+        <p>Designed to impress. Explore a curated collection of Apple products — premium, minimal, and real.</p>
+        <div class="controls">
+          <button class="btn" id="shopNow">Shop Now</button>
+          <button class="ghost" id="learnMore">About</button>
+        </div>
+      </div>
+      <div class="hero-right"><img src="https://www.myimaginestore.com/media/catalog/product/cache/4a48ac28cbb6e9c41470e5be5a6d3043/i/p/iphone_17_pro_cosmic_orange_pdp_image_position_1__en-in_1.jpg" alt="iPhone 16 Pro"></div>
+    </section>
+
+    <!-- PRODUCTS (section anchor products) -->
+    <section id="products" class="section-wrap">
+      <div class="section-title"><h2>Featured Products</h2><div class="small">Curated Apple selection</div></div>
+      <div class="grid" id="productsGrid"></div>
+    </section>
+    <br>
+    <!-- Wishlist -->
+    <section id="wishlist" class="section-wrap">
+      <div class="section-title"><h2>Wishlist</h2><div class="small">Items you liked</div></div>
+      <div id="wishArea" class="grid"></div>
+    </section>
+    <br><br>
+    <!-- Orders -->
+    <section id="orders" class="section-wrap">
+      <div class="section-title"><h2>Orders</h2><div class="small">Your purchase history</div></div>
+      <div id="ordersArea"></div>
+    </section>
+    <br><br>
+    <!-- Reviews -->
+    <section id="reviews" class="section-wrap">
+      <div class="section-title"><h2>Reviews</h2><div class="small">What people said</div></div>
+      <div id="reviewsArea"></div>
+      <div style="margin-top:12px" class="small">To leave a review: click "Write Review" on any product card.</div>
+    </section>
+    <br><br>
+    <!-- Customer Care -->
+    <section id="support" class="section-wrap">
+      <div class="section-title"><h2>Customer Care</h2><div class="small">Contact us</div></div>
+      <div style="max-width:var(--maxw);margin:0 auto;padding:0 18px">
+        <div style="display:grid;grid-template-columns:1fr 360px;gap:18px">
+          <div style="background:var(--panel);padding:12px;border-radius:12px">
+            <form id="supportForm">
+              <div class="form-row"><label>Name</label><input type="text" id="supName" required></div>
+              <div class="form-row"><label>Email</label><input type="email" id="supEmail" required></div>
+              <div class="form-row"><label>Type</label><select id="supType"><option>Order issue</option><option>Product query</option><option>Return/Refund</option><option>Other</option></select></div>
+              <div class="form-row"><label>Message</label><textarea id="supMsg" required></textarea></div>
+              <div style="display:flex;gap:10px"><button class="btn" type="submit">Submit</button><button class="ghost" type="button" id="clearSup">Clear</button></div>
+            </form>
+          </div>
+          <div style="background:var(--panel);padding:12px;border-radius:12px">
+            <h3 style="margin-top:0">Contact</h3>
+            <div class="small muted">support@applehub.demo</div>
+            <div class="small muted">+91 8000 000 000</div>
+            <div style="margin-top:10px"><strong>Recent requests</strong></div>
+            <div id="recentSup" style="margin-top:8px;color:var(--muted)"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <br>
+
+    <!-- About -->
+    <section id="about" class="section-wrap">
+      <div class="section-title"><h2>About</h2><div class="small">iHub — Demo </div></div>
+      <div style="max-width:var(--maxw);margin:0 auto;padding:0 18px;color:var(--muted)">
+        iHub is where innovation meets simplicity. We curate the latest Apple products and accessories, delivering a seamless shopping experience designed for performance, style, and ease.
+        <br><br><p align = "center"></p><b>Technology, perfected. </b></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- floating cart & toTop -->
+  <div class="cartFloat" id="cartFloat">Cart (<span id="cartCount">0</span>)</div>
+  <div class="toTop" id="toTop">↑</div>
+
+  <!-- cart panel -->
+  <aside class="cartPanel" id="cartPanel" aria-hidden="true">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong>Your Cart</strong>
+      <div><button id="closeCart" class="ghost">Close</button></div>
+    </div>
+    <div id="cartList" style="margin-top:12px;overflow:auto;flex:1"></div>
+    <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+      <div style="font-weight:700">Total</div><div id="cartTotal">₹0</div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button id="checkout" class="btn">Buy Now</button>
+      <button id="clearCart" class="ghost">Clear</button>
+    </div>
+  </aside>
+
+  <!-- auth modal -->
+  <div class="modal-backdrop" id="authModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong id="authTitle">Login</strong>
+        <button id="closeAuth" class="ghost">Close</button>
+      </div>
+      <div id="authForms">
+        <form id="loginForm">
+          <div class="form-row"><label>Email</label><input type="email" id="loginEmail" required></div>
+          <div class="form-row"><label>Password</label><input type="password" id="loginPass" required></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn" type="submit">Login</button>
+            <button class="ghost" type="button" id="showRegister">Create account</button>
+          </div>
+          <div id="loginHelp" class="help" style="display:none"></div>
+        </form>
+        <form id="registerForm" style="display:none">
+          <div class="form-row"><label>Full name</label><input type="text" id="regName" required></div>
+          <div class="form-row"><label>Email</label><input type="email" id="regEmail" required></div>
+          <div class="form-row"><label>Phone</label><input type="tel" id="regPhone" placeholder="+91..."></div>
+          <div class="form-row"><label>Password (min 8 chars)</label><input type="password" id="regPass" required></div>
+          <div class="form-row"><label>Confirm Password</label><input type="password" id="regPass2" required></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn" type="submit">Register</button>
+            <button class="ghost" type="button" id="showLogin">Back to login</button>
+          </div>
+          <div id="regHelp" class="help" style="display:none"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer>© 2025 iHub | All Rights Reserved</footer>
+
+  <script>
+    /* ---------- PRODUCT DATA (15 items) ---------- */
+    const PRODUCTS = [
+      // iPhones (5)
+      {id:'p1',name:'iPhone 16 Pro',cat:'iPhone',price:159900,img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSGNR463yGYQq0srv2lwl1iHzm7vbAtlPXFCQ&s',url:'https://www.apple.com/in/iphone-16-pro/'},
+      {id:'p2',name:'iPhone 16',cat:'iPhone',price:119900,img:'https://5.imimg.com/data5/SELLER/Default/2024/11/463330126/DR/NQ/LS/234813855/apple-natural-titanium-256gb-i-phone-16-pro-500x500.jpg',url:'https://www.apple.com/in/iphone-16/'},
+      {id:'p3',name:'iPhone 15',cat:'iPhone',price:79900,img:'https://m.media-amazon.com/images/I/71d7rfSl0wL._AC_UF1000,1000_QL80_.jpg',url:'https://www.apple.com/in/iphone-15/'},
+      {id:'p4',name:'iPhone SE (3rd Gen)',cat:'iPhone',price:35900,img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbJLqSwbBMN3msaoDO3avr-fdhCJs9D2vVZQ&s',url:'https://www.apple.com/in/iphone-se/'},
+      {id:'p5',name:'iPhone 14',cat:'iPhone',price:64900,img:'https://mobitez.in/wp-content/uploads/2024/04/Apple-iPhone-14-Purple-ps1.webp',url:'https://www.apple.com/in/iphone-14/'},
+
+      // Macs (3)
+      {id:'p6',name:'MacBook Air M3 13"',cat:'Mac',price:114900,img:'https://www.jiomart.com/images/product/original/494352760/apple-mba-13-mrxn3hna-macbook-air-apple-m3-chip-8-gb-256-gb-ssd-liquid-retina-34-544-cm-13-6-inch-space-grey-digital-o494352760-p608366338-0-202403051905.jpeg?im=Resize=(1000,1000)',url:'https://www.apple.com/in/macbook-air-m2/'},
+      {id:'p7',name:'MacBook Pro 14" M4 Pro',cat:'Mac',price:199900,img:'https://m.media-amazon.com/images/I/61opqQEBUxL.jpg',url:'https://www.apple.com/in/macbook-pro-14-and-16/'},
+      {id:'p8',name:'iMac 24"',cat:'Mac',price:129900,img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTh6ZjfYmKFVry9Qbk1W0DHXOR4iJSqYsZs6g&s',url:'https://www.apple.com/in/imac-24/'},
+
+      // iPads (2)
+      {id:'p9',name:'iPad Air (M2)',cat:'iPad',price:59900,img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_SsDQcU3MOYvKeSWP6fdu-OGaRQM5JjoJSQ&s',url:'https://www.apple.com/in/ipad-air/'},
+      {id:'p10',name:'iPad Pro 11"',cat:'iPad',price:109900,img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTxT6YU-9p_u_zZzbWBAnh9alJgi-QEE5OFXQ&s',url:'https://www.apple.com/in/ipad-pro/'},
+
+      // Watch (2)
+      {id:'p11',name:'Apple Watch Series 10',cat:'Watch',price:49900,img:'https://www.imagineonline.store/cdn/shop/files/Apple_Watch_Series_10_46mm_LTE_Gold_Titanium_Milanese_Loop_Gold_PDP_Image_Position_1__en-IN_eed42432-87d2-498c-a57e-399ef3fcca9c.jpg?v=1759734217&width=1445',url:'https://www.apple.com/in/apple-watch-series-9/'},
+      {id:'p12',name:'Apple Watch Ultra 2',cat:'Watch',price:89900,img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYnmAcvBLwHF_4coSmB6PnZeonbbQ5BG9idg&s',url:'https://www.apple.com/in/apple-watch-ultra-2/'},
+
+      // AirPods (2)
+      {id:'p13',name:'AirPods Pro 3',cat:'Audio',price:24900,img:'https://m.media-amazon.com/images/I/61sRKTAfrhL.jpg',url:'https://www.apple.com/in/airpods-pro/'},
+      {id:'p14',name:'AirPods Max',cat:'Audio',price:59900,img:'https://www.designinfo.in/wp-content/uploads/2024/04/Apple-AirPods-Max-Pink-1.webp',url:'https://www.apple.com/in/airpods-max/'},
+
+      // Accessories (1)
+      {id:'p15',name:'MagSafe Charger',cat:'Accessories',price:4490,img:'https://images-cdn.ubuy.co.in/6576e447c4030f0b2c7366d9-apple-magsafe-charger-silver.jpg',url:'https://www.apple.com/in/shop/product/mgd74zm/a/magsafe-charger-1m?fnode=3c61704cc08c2da93cee37fdf40ca9e7d8860342fa2e8e38ced0e631538ba37ecbc11c43c6b3d04632fdc6c92eda039281178c09dff1c603475fb02cd1ab625bea3118497975273c511d6d56af0404b69fba040da283d1a279cbab65ef197bb6'},
+      {id:'p16',name:'iPhone 17 Pro TechWoven Case with MagSafe - Sienna',cat:'Accessories',price:5900,img:'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MGF64?wid=890&hei=890&fmt=jpeg&qlt=90&.v=YW5aRldPMkdiNVhnSGZhTnR3VTlqNHExblZJSGFXSFVPMUE2c2RxMy8rS2dsTmM1WU1aVW5TNU0vaVJVQWhmMS84Z21GbkZXQnY4NGdHNlNaNlAyNFE',url:'https://www.apple.com/in/shop/product/mgf64zm/a/iphone-17-pro-techwoven-case-with-magsafe-sienna?fnode=2ac7afe84ee7598a60c5c6462e857e63d10c98b36cb74948723a302adf28f1e168bcc24b5423dc898f0e613768f401baaca9b6bf666b3fe34209344845c9a8739c16193dba5d7884de7eca90ec93e4acf0d608651fb9a91828d4931bd7ef73547a70324c219fc352fc3971bcc1048889'}
+    ];
+
+    /* ---------- STORAGE KEYS & STATE ---------- */
+    const KEY_WISH = 'ah_wish';
+    const KEY_ORDERS = 'ah_orders';
+    const KEY_USERS = 'ah_users';
+    const KEY_SESSION = 'ah_session';
+    const KEY_REVIEWS = 'ah_reviews';
+    const KEY_CART = 'ah_cart';
+    const KEY_SUPPORT = 'ah_support';
+
+    const state = {
+      wish: JSON.parse(localStorage.getItem(KEY_WISH) || '[]'),
+      orders: JSON.parse(localStorage.getItem(KEY_ORDERS) || '[]'),
+      users: JSON.parse(localStorage.getItem(KEY_USERS) || '[]'),
+      session: JSON.parse(localStorage.getItem(KEY_SESSION) || 'null'),
+      reviews: JSON.parse(localStorage.getItem(KEY_REVIEWS) || '{}'),
+      cart: JSON.parse(localStorage.getItem(KEY_CART) || '[]'),
+      support: JSON.parse(localStorage.getItem(KEY_SUPPORT) || '[]')
+    };
+
+    /* ---------- HELPERS ---------- */
+    function money(n){ return '₹' + n.toLocaleString(); }
+    function el(q){ return document.querySelector(q); }
+    function els(q){ return Array.from(document.querySelectorAll(q)); }
+    function saveAll(){
+      localStorage.setItem(KEY_WISH, JSON.stringify(state.wish));
+      localStorage.setItem(KEY_ORDERS, JSON.stringify(state.orders));
+      localStorage.setItem(KEY_USERS, JSON.stringify(state.users));
+      localStorage.setItem(KEY_SESSION, JSON.stringify(state.session));
+      localStorage.setItem(KEY_REVIEWS, JSON.stringify(state.reviews));
+      localStorage.setItem(KEY_CART, JSON.stringify(state.cart));
+      localStorage.setItem(KEY_SUPPORT, JSON.stringify(state.support));
+      updateCounts();
+    }
+    function toast(msg){ const t = document.createElement('div'); t.textContent = msg; t.style.position='fixed'; t.style.left='50%'; t.style.transform='translateX(-50%)'; t.style.bottom='24px'; t.style.background='#111'; t.style.color='#fff'; t.style.padding='8px 12px'; t.style.borderRadius='8px'; t.style.zIndex=999; document.body.appendChild(t); setTimeout(()=> t.style.opacity='0',2200); setTimeout(()=> t.remove(),2600); }
+
+    /* ---------- UI RENDER ---------- */
+    function makeProductCard(p){
+      const d = document.createElement('div'); d.className = 'card';
+      d.innerHTML = `
+        <img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.style.opacity=.6">
+        <div class="title">${p.name}</div>
+        <div class="price">${money(p.price)}</div>
+        <div class="actions">
+          <button class="ghost" data-buy>View</button>
+          <button class="btn" data-add>Add to Cart</button>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;justify-content:center">
+          <button class="ghost" data-wish>♡ Wishlist</button>
+          <button class="ghost" data-review>Write Review</button>
+        </div>
+      `;
+      d.querySelector('[data-buy]').addEventListener('click', ()=> window.open(p.url,'_blank'));
+      d.querySelector('[data-add]').addEventListener('click', (e)=> { e.stopPropagation(); state.cart.push(p); saveAll(); renderCart(); toast('Added to cart'); });
+      d.querySelector('[data-wish]').addEventListener('click', ()=> toggleWish(p));
+      d.querySelector('[data-review]').addEventListener('click', ()=> openReviewPrompt(p));
+      d.addEventListener('click', (e)=> { if(e.target.closest('button')) return; window.open(p.url,'_blank'); });
+      return d;
+    }
+
+    function renderProducts(){
+      const grid = el('#productsGrid'); grid.innerHTML = '';
+      PRODUCTS.forEach(p => grid.appendChild(makeProductCard(p)));
+    }
+
+    /* ---------- WISHLIST ---------- */
+    function toggleWish(prod){
+      const found = state.wish.find(x => x.id === prod.id);
+      if(found){
+        state.wish = state.wish.filter(x => x.id !== prod.id);
+        toast('Removed from wishlist');
+      } else {
+        state.wish.push(prod);
+        toast('Added to wishlist');
+      }
+      saveAll(); renderWishlist();
+    }
+    function renderWishlist(){
+      const area = el('#wishArea'); area.innerHTML = '';
+      if(state.wish.length === 0){ area.innerHTML = '<div class="empty">Your wishlist is empty</div>'; return; }
+      state.wish.forEach(w => {
+        const c = document.createElement('div'); c.className = 'card';
+        c.innerHTML = `<img src="${w.img}" alt="${w.name}"><div class="title">${w.name}</div><div class="price">${money(w.price)}</div>
+          <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
+          <button class="ghost" data-buy>Buy</button><button class="ghost" data-rem>Remove</button></div>`;
+        c.querySelector('[data-buy]').addEventListener('click', ()=> { state.orders.push({items:[w], total:w.price, date:Date.now(), status:'Processing'}); state.wish = state.wish.filter(x=>x.id!==w.id); saveAll(); renderWishlist(); renderOrders(); toast('Purchased (demo)'); });
+        c.querySelector('[data-rem]').addEventListener('click', ()=> { state.wish = state.wish.filter(x=>x.id!==w.id); saveAll(); renderWishlist(); toast('Removed'); });
+        area.appendChild(c);
+      });
+    }
+
+    /* ---------- CART & ORDERS ---------- */
+    function renderCart(){
+      const list = el('#cartList'); list.innerHTML=''; let total = 0;
+      if(state.cart.length === 0){ list.innerHTML = '<div class="empty">Your cart is empty</div>'; el('#cartTotal').textContent = '₹0'; return; }
+      state.cart.forEach((it, idx) => {
+        total += it.price;
+        const row = document.createElement('div'); row.className = 'cartItem';
+        row.innerHTML = `<img src="${it.img}" alt="${it.name}"><div style="flex:1"><div style="font-weight:700">${it.name}</div><div class="small">${money(it.price)}</div></div><div><button class="ghost" data-rem="${idx}">Remove</button></div>`;
+        list.appendChild(row);
+      });
+      el('#cartTotal').textContent = money(total);
+      els('[data-rem]').forEach(b => b.addEventListener('click', (e)=>{ const i = +e.currentTarget.dataset.rem; state.cart.splice(i,1); saveAll(); renderCart(); toast('Removed from cart'); }));
+      el('#cartCount').textContent = state.cart.length;
+      el('#cnum').textContent = state.cart.length;
+    }
+
+    function checkout(){
+      if(state.cart.length === 0){ alert('Cart is empty'); return; }
+      const total = state.cart.reduce((s,i)=>s+i.price,0);
+      const order = {items: state.cart.slice(), total, date: Date.now(), status:'Processing'};
+      state.orders.push(order); state.cart = []; saveAll(); renderCart(); renderOrders(); toast('Order placed (demo)');
+    }
+
+    function renderOrders(){
+      const area = el('#ordersArea'); area.innerHTML = '';
+      if(state.orders.length === 0){ area.innerHTML = '<div class="empty">No orders yet</div>'; return; }
+      state.orders.slice().reverse().forEach(o => {
+        const w = document.createElement('div'); w.style.marginBottom = '12px'; w.style.padding = '12px'; w.style.borderRadius = '8px'; w.style.background = '#fff'; w.style.border = '1px solid #eee';
+        w.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:700">${o.items.map(i=>i.name).join(', ')}</div><div class="small">${new Date(o.date).toLocaleString()}</div></div>
+                       <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center"><div style="font-weight:800">${money(o.total)}</div><div class="small">Status: ${o.status}</div></div>`;
+        area.appendChild(w);
+      });
+    }
+
+    /* ---------- REVIEWS ---------- */
+    function openReviewPrompt(prod){
+      const name = state.session?.name || prompt('Your name (optional)') || 'Guest';
+      const text = prompt(`Write a short review for "${prod.name}" (max 240 chars):`);
+      if(!text) return;
+      const rating = Math.min(5, Math.max(1, Number(prompt('Rating 1-5','5') || 5)));
+      state.reviews[prod.id] = state.reviews[prod.id] || [];
+      state.reviews[prod.id].push({name, text: text.slice(0,240), rating, date: Date.now()});
+      saveAll(); renderReviews(); toast('Thanks — review added');
+    }
+    function renderReviews(){
+      const area = el('#reviewsArea'); area.innerHTML = '';
+      const allProducts = PRODUCTS;
+      let has = false;
+      allProducts.forEach(p => {
+        const revs = state.reviews[p.id] || [];
+        if(revs.length === 0) return;
+        has = true;
+        const block = document.createElement('div'); block.style.background = '#fff'; block.style.padding = '12px'; block.style.borderRadius = '8px'; block.style.marginBottom = '10px';
+        block.innerHTML = `<div style="font-weight:700">${p.name}</div>`;
+        revs.slice().reverse().forEach(r => {
+          const rd = document.createElement('div'); rd.style.borderTop = '1px dashed #eee'; rd.style.padding = '8px 4px';
+          rd.innerHTML = `<div style="font-weight:700">${r.name} • ${'★'.repeat(r.rating)}</div><div class="small">${new Date(r.date).toLocaleString()}</div><div style="margin-top:6px">${r.text}</div>`;
+          block.appendChild(rd);
+        });
+        area.appendChild(block);
+      });
+      if(!has) area.innerHTML = '<div class="empty">No reviews yet — be the first to review a product</div>';
+    }
+
+    /* ---------- SUPPORT ---------- */
+    function renderRecentSupport(){
+      const area = el('#recentSup'); area.innerHTML = '';
+      if(state.support.length === 0){ area.innerHTML = '<div class="small muted">No recent requests</div>'; return; }
+      state.support.slice().reverse().slice(0,5).forEach(s => {
+        const row = document.createElement('div'); row.style.marginBottom='8px';
+        row.innerHTML = `<strong>${s.type}</strong> • <span class="small">${new Date(s.date).toLocaleString()}</span><div class="small muted">${s.name}: ${s.message.slice(0,80)}</div>`;
+        area.appendChild(row);
+      });
+    }
+
+    /* ---------- AUTH (register & login) ---------- */
+    function validEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+    function openAuth(mode='login'){ el('#authModal').style.display='flex'; if(mode==='login') showLogin(); else showRegister(); }
+    function closeAuth(){ el('#authModal').style.display='none'; }
+    function showRegister(){ el('#authTitle').textContent='Register'; el('#loginForm').style.display='none'; el('#registerForm').style.display='block'; }
+    function showLogin(){ el('#authTitle').textContent='Login'; el('#loginForm').style.display='block'; el('#registerForm').style.display='none'; }
+
+    els(['#acctBtn','#closeAuth','#showRegister','#showLogin']).forEach(()=>{}); // noop to avoid lint warnings
+
+    el('#acctBtn').addEventListener('click', ()=> openAuth('login'));
+    el('#closeAuth').addEventListener('click', ()=> closeAuth());
+    el('#showRegister').addEventListener('click', ()=> showRegister());
+    el('#showLogin').addEventListener('click', ()=> showLogin());
+
+    // register
+    el('#registerForm').addEventListener('submit', (ev)=>{
+      ev.preventDefault();
+      const name = el('#regName').value.trim(); const email = el('#regEmail').value.trim().toLowerCase();
+      const phone = el('#regPhone').value.trim(); const pass = el('#regPass').value; const pass2 = el('#regPass2').value;
+      el('#regHelp').style.display = 'none';
+      if(!name){ el('#regHelp').textContent='Name required'; el('#regHelp').style.display='block'; return; }
+      if(!validEmail(email)){ el('#regHelp').textContent='Valid email required'; el('#regHelp').style.display='block'; return; }
+      if(pass.length < 8){ el('#regHelp').textContent='Password must be at least 8 characters'; el('#regHelp').style.display='block'; return; }
+      if(pass !== pass2){ el('#regHelp').textContent='Passwords do not match'; el('#regHelp').style.display='block'; return; }
+      if(state.users.find(u=>u.email === email)){ el('#regHelp').textContent='Email already registered'; el('#regHelp').style.display='block'; return; }
+      state.users.push({name, email, phone, pass}); state.session = {email, name}; saveAll(); closeAuth(); toast('Registration successful (logged in)');
+      updateSessionUI();
+    });
+
+    // login
+    el('#loginForm').addEventListener('submit', (ev)=>{
+      ev.preventDefault();
+      const email = el('#loginEmail').value.trim().toLowerCase(); const pass = el('#loginPass').value;
+      el('#loginHelp').style.display = 'none';
+      if(!validEmail(email)){ el('#loginHelp').textContent='Valid email required'; el('#loginHelp').style.display='block'; return; }
+      const found = state.users.find(u=>u.email === email && u.pass === pass);
+      if(!found){ el('#loginHelp').textContent='Wrong credentials or not registered'; el('#loginHelp').style.display='block'; return; }
+      state.session = {email: found.email, name: found.name}; saveAll(); closeAuth(); toast('Login successful'); updateSessionUI();
+    });
+
+    function updateSessionUI(){
+      if(state.session && state.session.email){ el('#acctBtn').textContent = state.session.name || state.session.email; } else { el('#acctBtn').textContent = 'Login / Register'; }
+    }
+
+    /* ---------- SUPPORT FORM HANDLING ---------- */
+    el('#supportForm').addEventListener('submit', (ev)=>{
+      ev.preventDefault();
+      const name = el('#supName').value.trim(); const email = el('#supEmail').value.trim(); const type = el('#supType').value; const msg = el('#supMsg').value.trim();
+      if(!name || !validEmail(email) || !msg){ alert('Please fill name, valid email and message'); return; }
+      state.support.push({name,email,type,message:msg,date:Date.now()}); saveAll(); renderRecentSupport(); toast('Support request submitted');
+      el('#supportForm').reset();
+    });
+    el('#clearSup').addEventListener('click', ()=> el('#supportForm').reset());
+
+    /* ---------- UI INIT & BINDINGS ---------- */
+    function init(){
+      renderProducts(); renderWishlist(); renderCart(); renderOrders(); renderReviews(); renderRecentSupport(); updateSessionUI();
+      // cart / panel
+      el('#cartBtn').addEventListener('click', ()=> { el('#cartPanel').classList.toggle('open'); renderCart(); });
+      el('#cartFloat').addEventListener('click', ()=> { el('#cartPanel').classList.add('open'); renderCart(); });
+      el('#closeCart').addEventListener('click', ()=> el('#cartPanel').classList.remove('open'));
+      el('#checkout').addEventListener('click', ()=> checkout());
+      el('#clearCart').addEventListener('click', ()=> { state.cart = []; saveAll(); renderCart(); toast('Cart cleared'); });
+
+      // hero shop now
+      el('#shopNow').addEventListener('click', ()=> location.hash = '#products');
+      el('#learnMore').addEventListener('click', ()=> location.hash = '#about');
+
+      // toTop
+      const toTop = el('#toTop'); window.addEventListener('scroll', ()=> { if(window.scrollY > 400) toTop.classList.add('show'); else toTop.classList.remove('show'); });
+      toTop.addEventListener('click', ()=> window.scrollTo({top:0,behavior:'smooth'}));
+
+      // smooth nav
+      els('.nav a').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); const id = a.getAttribute('href'); if(id && id.startsWith('#')) document.querySelector(id).scrollIntoView({behavior:'smooth'}); }));
+
+      // auth modal close on backdrop click
+      el('#authModal').addEventListener('click', (ev)=> { if(ev.target === el('#authModal')) closeAuth(); });
+
+      // small keyboard close
+      document.addEventListener('keydown', (e)=> { if(e.key === 'Escape'){ el('#cartPanel').classList.remove('open'); el('#authModal').style.display='none'; } });
+
+      // display counts
+      updateCounts();
+    }
+
+    function updateCounts(){ el('#cartCount').textContent = state.cart.length; el('#cnum').textContent = state.cart.length; }
+
+    /* ---------- START ---------- */
+    init();
+  </script>
+</body>
+</html>
